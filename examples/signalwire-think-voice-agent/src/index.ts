@@ -103,7 +103,6 @@ export class MyThinkAgent extends VoiceThink {
     return {
       voice: voiceChannel({
         transcriber: new WorkersAIFluxSTT(this.env.AI, {
-          eagerEotThreshold: 0.5,
           eotThreshold: 0.7
         }),
         tts: new SignalWirePCMTTS(this.env.AI),

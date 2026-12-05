@@ -8,9 +8,9 @@ packages:
   - "!examples/next/tools"
   - "examples/next/tools/*"
   - "packages/*"
+  - "nightly"
   - "voice-providers/*"
   - "guides/*"
-  - "experimental/*"
   - "openai-sdk/*"
   - "site/*"
 linkWorkspacePackages: true
@@ -18,7 +18,6 @@ preferWorkspacePackages: true
 patchedDependencies:
   "@chonkiejs/chunk@0.9.3": patches/@chonkiejs+chunk+0.9.3.patch
   vitest-browser-react@2.2.0: patches/vitest-browser-react+2.2.0.patch
-  workers-ai-provider@4.0.0: patches/workers-ai-provider+4.0.0.patch
 allowBuilds:
   # pi-recovery fixture deps (@earendil-works/pi-ai); the faux provider path
   # never invokes these, so their postinstall/native builds are not needed.
@@ -52,5 +51,4 @@ minimumReleaseAgeExclude:
   # opencode's own UI library (same org and maintainers), bumped with each opencode release.
   - "@opentui/*"
 overrides:
-  "@earendil-works/pi-agent-core>@earendil-works/pi-ai": "~1.5.0"
-  "@cloudflare/agents-next-channels-example>@ai-sdk/provider": "4.0.2"
+  "@earendil-works/pi-agent-core>@earendil-works/pi-ai": "~1.8.0"

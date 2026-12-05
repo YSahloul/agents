@@ -20,15 +20,6 @@ function textOf(message: UIMessage | undefined): string {
     .join("");
 }
 
-type EagerResult = {
-  pending: UIMessage[];
-  stored: UIMessage[];
-  modelCalls: number;
-  pendingToolExecutions: number;
-  toolExecutions: number;
-  text: string;
-};
-
 describe("Think voice adapter", () => {
   it("routes a voice channel turn through Think Session", async () => {
     const agent = await freshAgent(`voice-${crypto.randomUUID()}`);
@@ -45,46 +36,6 @@ describe("Think voice adapter", () => {
       "voice"
     );
     expect(await agent.getVoiceSqlTables()).toEqual([]);
-  });
-  it("starts inference but never commits a rejected eager turn", async () => {
-    const agent = await freshAgent(`voice-eager-abort-${crypto.randomUUID()}`);
-    await agent.runVoiceTurnForTest("previous confirmed turn");
-    const before = (await agent.getStoredMessages()) as UIMessage[];
-    const result = JSON.parse(
-      await agent.runEagerVoiceTurnForTest(
-        "discarded eager transcript",
-        false,
-        true
-      )
-    ) as EagerResult;
-    expect(result.modelCalls).toBeGreaterThan(0);
-    expect(result.pending).toEqual(before);
-    expect(result.stored).toEqual(before);
-    expect(result.pendingToolExecutions).toBe(0);
-    expect(result.toolExecutions).toBe(0);
-    expect(result.text).toBe("");
-  });
-
-  it("commits a confirmed eager turn once and executes its tool", async () => {
-    const agent = await freshAgent(
-      `voice-eager-confirm-${crypto.randomUUID()}`
-    );
-    const result = JSON.parse(
-      await agent.runEagerVoiceTurnForTest(
-        "confirmed eager transcript",
-        true,
-        true
-      )
-    ) as EagerResult;
-    expect(result.pending).toEqual([]);
-    expect(result.pendingToolExecutions).toBe(0);
-    expect(result.stored.map((message) => message.role)).toEqual([
-      "user",
-      "assistant"
-    ]);
-    expect(textOf(result.stored[0])).toBe("confirmed eager transcript");
-    expect(result.toolExecutions).toBe(1);
-    expect(result.text).toBe("voice answer");
   });
   it.each([
     { mode: "ordinary", eager: false, heardText: "" },

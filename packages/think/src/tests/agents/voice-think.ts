@@ -325,65 +325,6 @@ export class ThinkVoiceTestAgent extends VoiceThink {
     await this.onInterrupt({ id: "voice-test" } as Connection, {});
     return JSON.stringify({ before, after: await this.session.getHistory() });
   }
-  async runEagerVoiceTurnForTest(
-    input: string,
-    confirmed: boolean,
-    withTool = false
-  ): Promise<string> {
-    this._toolMode = withTool;
-    const modelCallsBefore = this._modelCalls;
-    this._modelStarted = deferred<void>();
-    const controller = new AbortController();
-    const outcome = deferred<boolean>();
-    const stream = await this.onTurn(input, {
-      connection: {
-        id: "eager-voice-test",
-        uri: "https://example.com/voice"
-      } as Connection,
-      messages: [],
-      signal: controller.signal,
-      confirmation: outcome.promise
-    });
-    await this._modelStarted.promise;
-    const pending = await this.session.getHistory();
-    const pendingToolExecutions = this._toolExecutions;
-    outcome.resolve(confirmed);
-    if (!confirmed) {
-      controller.abort("eager transcript rejected");
-      await this.onInterrupt({ id: "eager-voice-test" } as Connection, {
-        heardText: ""
-      });
-    }
-    let text = "";
-    if (
-      typeof stream !== "object" ||
-      stream === null ||
-      !(Symbol.asyncIterator in stream)
-    ) {
-      throw new TypeError("Expected an async Voice Think stream");
-    }
-    for await (const chunk of stream) {
-      if (
-        typeof chunk === "object" &&
-        chunk !== null &&
-        "type" in chunk &&
-        chunk.type === "text-delta" &&
-        "delta" in chunk &&
-        typeof chunk.delta === "string"
-      ) {
-        text += chunk.delta;
-      }
-    }
-    return JSON.stringify({
-      pending,
-      stored: await this.session.getHistory(),
-      modelCalls: this._modelCalls - modelCallsBefore,
-      pendingToolExecutions,
-      toolExecutions: this._toolExecutions,
-      text
-    });
-  }
-
   async runInterruptedToolVoiceTurnForTest(
     eager: boolean,
     heardText?: string

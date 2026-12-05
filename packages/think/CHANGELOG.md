@@ -1,5 +1,65 @@
 # @cloudflare/think
 
+## 0.25.0
+
+### Minor Changes
+
+- [#3184](https://github.com/cloudflare/agents/pull/3184) [`ab6072e`](https://github.com/cloudflare/agents/commit/ab6072ecceaa1c3ea25cc7313d2e04c4d5fd1c86) Thanks [@mattzcarey](https://github.com/mattzcarey)! - Think. See [Upgrading Think from 0.24](https://github.com/cloudflare/agents/blob/main/docs/think/index.md#upgrading-from-024).
+
+  - `getScheduledTasksScope()` is removed: a sub-agent arms its own declared tasks; stored scheduled tasks migrate at the first start.
+  - `this.context` is the new `Context`: change a `ContextBlocks` annotation to `Context`.
+  - Messenger replies: `messengerReplySnapshot`, `MESSENGER_REPLY_FIBER_NAME`, `DeliveryTag` and related exports are removed.
+  - `@cloudflare/think/extensions` no longer exports `createBridgeProvider`, `ExtensionContextBridge` or `ExtensionWritableBridge`.
+  - An agent last started before 0.20.0 must start once on 0.20.0 to 0.24.0 first, or its undelivered workflow notifications are lost.
+  - New: a tool marked `recovery: "rerun"` runs again when a restart cut its call off.
+  - New: `ctx.messenger.author` is set in `beforeTurn`, `beforeToolCall` gets `stepNumber`, and `StepConfig` is typed with every field.
+  - A reply continued after a client tool result, an approval or a durable pause is stored as one assistant message (was two).
+  - A turn cut off by a restart or an upgrade keeps its request id, continues the reply and ends once.
+  - A model response cut off with no finish signal is recovered, not completed, with a client that reports the cut.
+  - A durable pause waiting longer than `actionPendingApprovalTtlMs` (30 days) is dropped at start.
+  - A `Think` trace has fewer setup spans, and `prepare_agent` is beside `chat_turn`.
+
+- [#3988](https://github.com/cloudflare/agents/pull/3988) [`17862ac`](https://github.com/cloudflare/agents/commit/17862ac99e4d9a9c73d1b48adfca68ca655c46c9) Thanks [@mattzcarey](https://github.com/mattzcarey)! - Upgrade `agents`, `@cloudflare/ai-chat` and `@cloudflare/think` together. See [Upgrading from ai-chat 0.12](https://github.com/cloudflare/agents/blob/main/docs/agents/chat-agents.md#upgrading-from-cloudflareai-chat-012) and [Upgrading Think from 0.24](https://github.com/cloudflare/agents/blob/main/docs/think/index.md#upgrading-from-024).
+
+  - `@cloudflare/ai-chat` and `@cloudflare/think` need `agents` 0.35.0 or later; `agents/chat` is internal and exports less.
+  - An agent from the previous release migrates its storage in place at its first start; rolling back afterwards is not supported.
+
+## 0.24.0
+
+This release moves Think to Computer 0.10, and restarting a Think agent no longer creates a new Dynamic Worker for each extension.
+
+### Highlights
+
+- **Computer 0.10:** Think's `@cloudflare/computer` peer is now `^0.10.0`. Computer's JavaScript backend is now `CodemodeBackend`, and host modules such as `ws:tools` are now `codemode:tools`. See [Running code with `exec`](https://github.com/cloudflare/agents/blob/main/docs/think/tools.md#running-code-with-exec).
+- **Stable extension workers:** `ExtensionManager` derives each Dynamic Worker's id from a hash of the extension's code and configuration instead of `Date.now()`, so restarting a Think Durable Object no longer creates, and bills, a new Dynamic Worker per extension. Extensions with a host binding can add the agent and context labels with the new `workerIdScope` option.
+- **Recovery:** an interrupted continuation is recovered into the assistant message it continues, instead of as a duplicate message.
+- **Retired models:** examples and messages move off the Workers AI models retired on November 20, 2026.
+
+### Upgrading
+
+1. **Update `agents` to 0.34.0 and `@cloudflare/computer` to `^0.10.0`** with Think. Think now requires `agents` >=0.34.0.
+2. **Import the JavaScript backend as `CodemodeBackend`:**
+
+   ```diff
+   - import { WorkerJavaScriptBackend } from "@cloudflare/computer/backends/worker-javascript";
+   + import { CodemodeBackend } from "@cloudflare/computer/backends/codemode";
+   ```
+
+3. **Rename host modules from `ws:` to `codemode:`**, such as `ws:tools` to `codemode:tools` and `ws:git` to `codemode:git`, in your backend's `modules` and in any code or prompts that import them.
+4. **Check backend ids.** The backend's default id is now `codemode`. If anything refers to an id such as `js`, update it, or pass that `id` to `CodemodeBackend`.
+
+### Minor Changes
+
+- [#2819](https://github.com/cloudflare/agents/pull/2819) [`9b54e51`](https://github.com/cloudflare/agents/commit/9b54e51a2f68b8aa7b5e42ad4635351c889670c0) Thanks [@ben-reitz](https://github.com/ben-reitz)! - Think's `@cloudflare/computer` peer is now `^0.10.0`, so upgrade Computer to 0.10 alongside Think. Its JavaScript backend is now `CodemodeBackend` from `@cloudflare/computer/backends/codemode`, and host modules such as `ws:tools` are now `codemode:tools`. See [Running code with `exec`](https://github.com/cloudflare/agents/blob/main/docs/think/tools.md#running-code-with-exec).
+
+### Patch Changes
+
+- [#2781](https://github.com/cloudflare/agents/pull/2781) [`366d5b5`](https://github.com/cloudflare/agents/commit/366d5b5baf846b4669a2ecd0e61e104aa634432b) Thanks [@github-actions](https://github.com/apps/github-actions)! - Fix Think recovering an interrupted continuation as a duplicate assistant message; recovery now rebuilds the message it continues. Think now requires `agents` >=0.34.0. See [Chat Recovery](https://github.com/cloudflare/agents/blob/main/docs/think/index.md#chat-recovery).
+
+- [#2899](https://github.com/cloudflare/agents/pull/2899) [`1a450e7`](https://github.com/cloudflare/agents/commit/1a450e71325c25ca1ec8b0013d756fe0c733b6f3) Thanks [@ben-reitz](https://github.com/ben-reitz)! - Move off the Workers AI models retired on November 20, 2026: drop MeloTTS and `whisper-tiny-en` handling, send `@cf/google/embeddinggemma-2` its `{ input }` shape, and suggest `@cf/deepseek-ai/deepseek-v4.1-flash-1017` in examples and messages. See [Planned model deprecations](https://developers.cloudflare.com/changelog/post/2026-11-05-planned-model-deprecations/).
+
+- [#2912](https://github.com/cloudflare/agents/pull/2912) [`81726f7`](https://github.com/cloudflare/agents/commit/81726f7d18206a0864d183c219fad9fa6e7e28e6) Thanks [@github-actions](https://github.com/apps/github-actions)! - `ExtensionManager` now derives the Dynamic Worker id from a hash of the extension's code and configuration (plus the agent and context labels for extensions with a host binding, via the new `workerIdScope` option) instead of `Date.now()`, so restarting a Think Durable Object no longer creates (and bills) a new Dynamic Worker per extension. See [#2911](https://github.com/cloudflare/agents/issues/2911).
+
 ## 0.23.0
 
 ### Minor Changes

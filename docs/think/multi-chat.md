@@ -75,7 +75,8 @@ sub-agent management, `onBeforeSubAgent`, `addMcpServer()`, `setState()`, and
 
 ```typescript
 import { callable } from "agents";
-import { Think, Workspace } from "@cloudflare/think";
+import { Think } from "@cloudflare/think";
+import { Workspace } from "@cloudflare/computer";
 import { nanoid } from "nanoid";
 import { MyAssistant } from "./agents/my-assistant/agent";
 
@@ -84,7 +85,7 @@ export class AssistantDirectory extends Think<Env, DirectoryState> {
 
   // Required by Think; nothing in the directory role calls it.
   override getModel() {
-    return "@cf/moonshotai/kimi-k2.7-code";
+    return "@cf/deepseek-ai/deepseek-v4.1-flash-1017";
   }
 
   onStart() {
@@ -518,10 +519,9 @@ export class AssistantDirectory extends Think<Env, DirectoryState> {
 message, which runs a normal durable turn in that chat. Like `recordChatTurn()`,
 it is not `@callable()`.
 
-Declared scheduled tasks run on the root agent only, so a `getScheduledTasks()`
-on the chat class does nothing unless it also overrides
-`getScheduledTasksScope()` to return `"all"`. Keep cross-chat schedules on the
-directory.
+Declared scheduled tasks also run in a chat that is a sub-agent: a
+`getScheduledTasks()` on the chat class arms them in each chat. Keep
+cross-chat schedules on the directory, so they run once.
 
 See [Scheduled Tasks](./index.md#scheduled-tasks) for the schedule syntax.
 

@@ -27,6 +27,8 @@ import type {
   RetryableStartObject,
   StatefulPlainObject
 } from "./capabilities/lifecycle.ts";
+export { EventLogObject } from "./capabilities/event-log.ts";
+import type { EventLogObject } from "./capabilities/event-log.ts";
 export {
   ScheduledLifecycleObject,
   SchedulerHarnessObject,
@@ -49,10 +51,17 @@ export {
   TaskStreamComposeObject
 } from "./capabilities/streams.ts";
 export { StreamBenchObject } from "./capabilities/streams-bench.ts";
-export { ChannelsHarnessObject } from "./capabilities/channels.ts";
-import type { ChannelsHarnessObject } from "./capabilities/channels.ts";
-export { AiSdkHarnessObject } from "./capabilities/ai-sdk-harness.ts";
-import type { AiSdkHarnessObject } from "./capabilities/ai-sdk-harness.ts";
+export { ChatTurnHostObject } from "./capabilities/chat-turn.ts";
+export { ThinkChannelsObject } from "./capabilities/think-channels.ts";
+import type { ThinkChannelsObject } from "./capabilities/think-channels.ts";
+export {
+  ChannelsDeliveryObject,
+  ChannelsHarnessObject
+} from "./capabilities/channels.ts";
+import type {
+  ChannelsDeliveryObject,
+  ChannelsHarnessObject
+} from "./capabilities/channels.ts";
 export { SqliteStrategiesBench } from "./capabilities/sqlite-strategies-bench.ts";
 export {
   SessionBenchObject,
@@ -65,6 +74,7 @@ import type {
   TaskStreamComposeObject
 } from "./capabilities/streams.ts";
 import type { StreamBenchObject } from "./capabilities/streams-bench.ts";
+import type { ChatTurnHostObject } from "./capabilities/chat-turn.ts";
 import type { SqliteStrategiesBench } from "./capabilities/sqlite-strategies-bench.ts";
 import type {
   SessionBenchObject,
@@ -110,6 +120,8 @@ export {
   TestStateAgent,
   TestFetchErrorAgent,
   TestStateAgentNoInitial,
+  TestSlowConnectAgent,
+  TestResetAgent,
   TestThrowingStateAgent,
   TestPersistedStateAgent,
   TestBothHooksAgent,
@@ -147,14 +159,20 @@ export {
   RoutingOwnerAgent,
   RoutedChatAgent,
   TestSubAgentParent,
+  FacetWakeRoot,
+  FacetWakeMiddle,
+  FacetWakeLeaf,
   CustomBoundSubAgentParent,
   CounterSubAgent,
+  UnemptiableSubAgent,
   OuterSubAgent,
   InnerSubAgent,
   DenyingSubAgent,
   LeafSubAgent,
   CallbackSubAgent,
   BroadcastSubAgent,
+  EventLogSubAgent,
+  EventLogFacetParent,
   SlowReplySubAgent,
   TestConnectionUriAgent,
   SpikeSubParent,
@@ -180,6 +198,9 @@ export {
   TestProcessingWorkflow,
   SimpleTestWorkflow,
   ThrowInRunWorkflow,
+  AgentResetWorkflow,
+  AgentResetBetweenStepsWorkflow,
+  HookThrowsWorkflow,
   ReportErrorThenThrowWorkflow,
   ReportErrorOnlyWorkflow,
   ThrowNonErrorWorkflow,
@@ -218,6 +239,8 @@ import type {
   TestStateAgent,
   TestFetchErrorAgent,
   TestStateAgentNoInitial,
+  TestSlowConnectAgent,
+  TestResetAgent,
   TestThrowingStateAgent,
   TestPersistedStateAgent,
   TestBothHooksAgent,
@@ -236,6 +259,8 @@ import type {
   RoutingOwnerAgent,
   RoutedChatAgent,
   TestSubAgentParent,
+  EventLogFacetParent,
+  FacetWakeRoot,
   CustomBoundSubAgentParent,
   TestConnectionUriAgent,
   SpikeSubParent,
@@ -257,6 +282,7 @@ export type Env = {
   EvictableStartObject: DurableObjectNamespace<EvictableStartObject>;
   FetchErrorObject: DurableObjectNamespace<FetchErrorObject>;
   StatefulPlainObject: DurableObjectNamespace<StatefulPlainObject>;
+  EventLogObject: DurableObjectNamespace<EventLogObject>;
   ScheduledLifecycleObject: DurableObjectNamespace<ScheduledLifecycleObject>;
   SchedulerHarnessObject: DurableObjectNamespace<SchedulerHarnessObject>;
   SchedulerStartupWarnObject: DurableObjectNamespace<SchedulerStartupWarnObject>;
@@ -265,12 +291,14 @@ export type Env = {
   TaskSchedulerCoexistObject: DurableObjectNamespace<TaskSchedulerCoexistObject>;
   StreamHarnessObject: DurableObjectNamespace<StreamHarnessObject>;
   ChannelsHarnessObject: DurableObjectNamespace<ChannelsHarnessObject>;
-  AiSdkHarnessObject: DurableObjectNamespace<AiSdkHarnessObject>;
+  ChannelsDeliveryObject: DurableObjectNamespace<ChannelsDeliveryObject>;
+  ThinkChannelsObject: DurableObjectNamespace<ThinkChannelsObject>;
   CutoverHarnessObject: DurableObjectNamespace<CutoverHarnessObject>;
   SqliteStrategiesBench: DurableObjectNamespace<SqliteStrategiesBench>;
   STREAMS_R2: R2Bucket;
   TaskStreamComposeObject: DurableObjectNamespace<TaskStreamComposeObject>;
   StreamBenchObject: DurableObjectNamespace<StreamBenchObject>;
+  ChatTurnHostObject: DurableObjectNamespace<ChatTurnHostObject>;
   SessionHarnessObject: DurableObjectNamespace<SessionHarnessObject>;
   SessionSearchHarnessObject: DurableObjectNamespace<SessionSearchHarnessObject>;
   SessionBenchObject: DurableObjectNamespace<SessionBenchObject>;
@@ -305,6 +333,8 @@ export type Env = {
   TestStateAgent: DurableObjectNamespace<TestStateAgent>;
   TestFetchErrorAgent: DurableObjectNamespace<TestFetchErrorAgent>;
   TestStateAgentNoInitial: DurableObjectNamespace<TestStateAgentNoInitial>;
+  TestSlowConnectAgent: DurableObjectNamespace<TestSlowConnectAgent>;
+  TestResetAgent: DurableObjectNamespace<TestResetAgent>;
   TestThrowingStateAgent: DurableObjectNamespace<TestThrowingStateAgent>;
   TestPersistedStateAgent: DurableObjectNamespace<TestPersistedStateAgent>;
   TestBothHooksAgent: DurableObjectNamespace<TestBothHooksAgent>;
@@ -324,6 +354,8 @@ export type Env = {
   RoutingOwnerAgent: DurableObjectNamespace<RoutingOwnerAgent>;
   RoutedChatAgent: DurableObjectNamespace<RoutedChatAgent>;
   TestSubAgentParent: DurableObjectNamespace<TestSubAgentParent>;
+  EventLogFacetParent: DurableObjectNamespace<EventLogFacetParent>;
+  FacetWakeRoot: DurableObjectNamespace<FacetWakeRoot>;
   CUSTOM_BOUND_SUB_AGENT_PARENT: DurableObjectNamespace<CustomBoundSubAgentParent>;
   TestUnboundParentAgent: DurableObjectNamespace<TestUnboundParentAgent>;
   TestMinifiedNameParentAgent: DurableObjectNamespace<TestMinifiedNameParentAgent>;
@@ -341,6 +373,9 @@ export type Env = {
   FACET_APPROVAL_WORKFLOW: Workflow;
   FACET_EVENT_STATE_WORKFLOW: Workflow;
   THROW_IN_RUN_WORKFLOW: Workflow;
+  AGENT_RESET_WORKFLOW: Workflow;
+  AGENT_RESET_BETWEEN_STEPS_WORKFLOW: Workflow;
+  HOOK_THROWS_WORKFLOW: Workflow;
   REPORT_ERROR_THEN_THROW_WORKFLOW: Workflow;
   REPORT_ERROR_ONLY_WORKFLOW: Workflow;
   THROW_NON_ERROR_WORKFLOW: Workflow;
